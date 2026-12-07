@@ -11,6 +11,7 @@ Comprehensive guide to deploying and operating CoreScope. For a quick start, see
 - [MQTT Setup](#mqtt-setup)
 - [TLS / HTTPS](#tls--https)
 - [Behind a CDN (Cloudflare, Fastly)](#behind-a-cdn-cloudflare-fastly)
+- [API gate (Cloudflare Turnstile)](./deployment-api-gate.md): optional bot check in front of `/api/*` and `/ws`
 - [Monitoring & Health Checks](#monitoring--health-checks)
 - [Backup & Restore](#backup--restore)
 - [Troubleshooting](#troubleshooting)

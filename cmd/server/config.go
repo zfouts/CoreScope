@@ -199,6 +199,10 @@ type Config struct {
 	// see UserManagementEnabled.
 	UserManagement *UserManagementConfig `json:"userManagement,omitempty"`
 
+	// APIGate requires a Cloudflare Turnstile check before /api/* and /ws
+	// answer (api_gate_config.go). Absent/nil or enabled:false means off.
+	APIGate *APIGateConfig `json:"apiGate,omitempty"`
+
 	// HashChannels and ChannelKeys are the ingestor's channel configuration,
 	// read here for the names only: a channel proposal for a configured name
 	// is refused (see configuredChannelNames). ChannelKeys drops the key

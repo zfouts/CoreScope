@@ -619,6 +619,16 @@ jobs:
             sleep 1
           done
 
+      # test-api-gate-e2e.js spawns its own gate-enabled server (port 13583) and
+      # a fake siteverify, because the server must be started with
+      # CORESCOPE_E2E_TURNSTILE_VERIFY_URL pointing at that fake. Needs the
+      # e2etest binary, so it lives on shard 3 with the other e2etest suite.
+      - name: API gate E2E (own server on 13583, fake siteverify)
+        if: matrix.shard == 3
+        run: |
+          fuser -k 13583/tcp 2>/dev/null || true
+          BASE_URL=http://localhost:13583 SERVER_BIN=./corescope-server-e2e FIXTURE_DB=test-fixtures/e2e-fixture.db CHROMIUM_REQUIRE=1 node tests/e2e/test-api-gate-e2e.js
+
       - name: Start split frontend (static build + API-only server)
         # The anonymous static build on :8788 against a stock server on :13591
         # that lists that origin in CORS_ALLOWED_ORIGINS, the way a static

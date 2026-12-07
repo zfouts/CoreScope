@@ -749,6 +749,7 @@ const WS_HEARTBEAT = '{"type":"heartbeat"}';
 let wsLastMessageAt = 0;
 let wsWatchdogTimer = null;
 let wsReconnectTimer = null;
+let wsGatePending = false; // one gateReady().then(connectWS) at a time
 
 // --- Brand-logo packet-driven pulse (#1173) ---
 // Replaces the legacy live-dot indicator. Class-toggle only (CSS animations); colors come from
@@ -926,16 +927,29 @@ function connectWS() {
   clearTimeout(wsReconnectTimer);
   wsReconnectTimer = null;
   dropWS();
+  // The /ws upgrade is gated like /api: wait for the pass (and so re-gate after expiry).
+  if (!CSApi.gateOpen()) {
+    if (wsGatePending) return;
+    wsGatePending = true;
+    CSApi.gateReady().then(() => { wsGatePending = false; connectWS(); }, () => {
+      wsGatePending = false;
+      wsReconnectTimer = setTimeout(connectWS, window.WS_RECONNECT_MS || 3000);
+    });
+    return;
+  }
+  let wsOpened = false;
   const sock = new WebSocket(CSApi.wsUrl('/ws'));
   ws = sock;
   // Measured from creation, so a handshake that never completes is caught too.
   wsLastMessageAt = Date.now();
   wsWatchdogTimer = setTimeout(checkWSLiveness, WS_STALE_MS);
-  sock.onopen = () => Logo.setConnected(true);
+  sock.onopen = () => { wsOpened = true; Logo.setConnected(true); };
   sock.onclose = () => {
     clearTimeout(wsWatchdogTimer);
     wsWatchdogTimer = null;
     Logo.setConnected(false);
+    // Refused before ever opening: maybe the gate pass is gone; re-check it.
+    if (!wsOpened) CSApi.gateSuspect();
     // WS_RECONNECT_MS comes from roles.js and is settable as cacheTTL's
     // sibling `wsReconnectMs`. It used to apply only to the live map's own
     // socket; now that every view shares this one, the operator's setting
