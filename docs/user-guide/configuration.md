@@ -216,6 +216,20 @@ Lower values = fresher data but more server load.
 
 Provide cert and key paths to enable HTTPS.
 
+## API gate
+
+Optional, off by default. Puts a Cloudflare Turnstile check in front of `/api/*` and `/ws`. See [deployment-api-gate.md](../deployment-api-gate.md).
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `apiGate.enabled` | `false` | Turn the gate on |
+| `apiGate.sessionTTLMinutes` | `720` | Lifetime of the `cs_gate` cookie. Minimum 5 |
+| `apiGate.signingKey` | — | Cookie signing key, 32+ bytes (env `CORESCOPE_API_GATE_KEY` wins) |
+| `apiGate.insecureCookie` | `false` | Drop the `Secure` flag (plain-HTTP local testing only) |
+| `apiGate.turnstile.siteKey` | — | Turnstile widget site key |
+| `apiGate.turnstile.secretKey` | — | Widget secret (env `CORESCOPE_TURNSTILE_SECRET` wins) |
+| `apiGate.turnstile.hostnames` | — | Allowed frontend hostnames |
+
 ## Geographic filtering
 
 ```json

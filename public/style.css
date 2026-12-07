@@ -1692,6 +1692,32 @@ body.scroll-locked { overflow: hidden; }
 #pktTable.pkt-full-names .path-hops .hop-named { max-width: none; }
 .data-table td.col-path { height: 28px; line-height: 22px; overflow: hidden; }
 
+/* === API gate overlay (public/api-base.js) === */
+.api-gate-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: var(--z-modal-backdrop);
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(8px, 2vw, 24px);
+}
+.api-gate-quiet {
+  /* Rendered (Turnstile needs layout) but off-screen until it needs the visitor. */
+  inset: auto; left: -10000px; top: 0; background: none; pointer-events: none;
+}
+.api-gate-card {
+  background: var(--card-bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 12px; padding: 24px; width: min(92vw, 420px);
+  box-shadow: 0 16px 48px rgba(0,0,0,.2); z-index: var(--z-modal);
+}
+.api-gate-card h2 { font-size: 18px; margin: 0 0 8px; }
+.api-gate-blurb { color: var(--text-muted); margin: 0 0 16px; }
+.api-gate-widget { display: flex; justify-content: center; min-height: 0; }
+.api-gate-status { margin: 12px 0 0; min-height: 1.4em; color: var(--text-muted); }
+.api-gate-retry {
+  margin-top: 12px; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+  background: var(--accent); color: var(--card-bg); border: 1px solid var(--accent); font: inherit;
+}
+.api-gate-retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.api-gate-retry[hidden] { display: none; }
+
 /* === Modal === */
 .modal-overlay {
   position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200;

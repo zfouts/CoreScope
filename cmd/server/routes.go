@@ -164,6 +164,8 @@ type Server struct {
 	// Optional user management (docs/specs/2026-10-06-user-management-design.md).
 	// Nil unless userManagement.enabled; see initUserManagement.
 	auth *authService
+	// apiGate is the opt-in API gate (api_gate.go); nil when off.
+	apiGate *apiGate
 }
 
 // PerfStats tracks request performance.
@@ -262,6 +264,10 @@ func (s *Server) RegisterRoutes(r *mux.Router) {
 	// CORS middleware (must run before route handlers)
 	r.Use(s.corsMiddleware)
 
+	// Opt-in API gate (api_gate.go): right after CORS so its 401s carry the
+	// CORS headers; a pass-through when the gate is off.
+	r.Use(s.apiGateMiddleware)
+
 	// Performance instrumentation middleware
 	r.Use(s.perfMiddleware)
 
@@ -280,6 +286,10 @@ func (s *Server) RegisterRoutes(r *mux.Router) {
 	// origin Cache-Control. Operator must add a Bypass Cache rule
 	// for /api/* — see docs/deployment-behind-cdn.md.
 	r.Use(cdnDetectionMiddleware)
+
+	// API gate routes, registered always (verify answers 404 when off).
+	r.HandleFunc("/api/gate", s.handleAPIGateStatus).Methods("GET")
+	r.HandleFunc("/api/gate/verify", s.handleAPIGateVerify).Methods("POST")
 
 	// Optional user management: routes exist only when the feature is on.
 	if s.auth != nil {
