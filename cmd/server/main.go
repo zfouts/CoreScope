@@ -373,6 +373,10 @@ func main() {
 	if err := srv.initUserManagement(resolvedDB); err != nil {
 		log.Fatalf("[users] %v", err)
 	}
+	// Optional API gate (off by default); a bad config fails startup.
+	if err := srv.initAPIGate(os.Getenv); err != nil {
+		log.Fatalf("[api-gate] %v", err)
+	}
 	router := mux.NewRouter()
 	srv.RegisterRoutes(router)
 

@@ -17,12 +17,14 @@ const API_BASE_SRC = fs.readFileSync(path.join(PUBLIC, 'api-base.js'), 'utf8');
 // reads CSApi bare (the sandbox global) and as window.CSApi.
 const WITH_WINDOW = src => '(function (window) {\n' + src + '\n})(this.window && typeof this.window === "object" ? this.window : this);';
 
-function loadApiBase(ctx, deployment) {
+function loadApiBase(ctx, deployment, opts) {
   if (!vm.isContext(ctx)) vm.createContext(ctx);
   vm.runInContext(WITH_WINDOW(DEPLOYMENT_SRC), ctx);
   const win = ctx.window && typeof ctx.window === 'object' ? ctx.window : ctx;
   if (deployment) win.CS_DEPLOYMENT = Object.assign({}, win.CS_DEPLOYMENT, deployment);
   vm.runInContext(WITH_WINDOW(API_BASE_SRC), ctx);
+  // Suites that only look at what CSApi sends skip the gate check; test-api-gate.js passes { gate: true }.
+  if (!(opts && opts.gate)) win.CSApi._gateAssumePassed();
   ctx.CSApi = win.CSApi;
   return ctx.CSApi;
 }

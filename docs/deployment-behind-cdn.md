@@ -24,3 +24,9 @@ alone isn't sufficient, what the startup warning means).
 
 Issue: [#1561](https://github.com/Kpa-clawbot/CoreScope/issues/1561).
 Related: [#1551](https://github.com/Kpa-clawbot/CoreScope/issues/1551).
+
+**If you enable the [API gate](./deployment-api-gate.md):** list the CDN /
+reverse-proxy ranges in `webSocket.trustedProxies`. The gate's per-client
+verify limits need the real client IP; without it only the global limits
+apply and the server logs a warning. The CDN must also keep bypassing cache
+for `/api/*`.
